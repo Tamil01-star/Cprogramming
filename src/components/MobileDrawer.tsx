@@ -60,26 +60,26 @@ export const MobileDrawer: React.FC<MobileDrawerProps> = ({
     <div className="fixed inset-0 z-50 lg:hidden">
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs transition-opacity"
+        className="fixed inset-0 bg-slate-900/50 dark:bg-slate-950/80 backdrop-blur-xs transition-opacity"
         onClick={onClose}
       />
 
       {/* Slide-out Drawer */}
-      <div className="fixed inset-y-0 left-0 max-w-xs w-full bg-white shadow-2xl z-50 flex flex-col">
+      <div className="fixed inset-y-0 left-0 max-w-xs w-full bg-white dark:bg-slate-900 shadow-2xl z-50 flex flex-col transition-colors">
         {/* Drawer Header */}
-        <div className="p-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+        <div className="p-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-slate-50 dark:bg-slate-950/80">
           <div className="flex items-center gap-2">
-            <Layers className="w-5 h-5 text-blue-600" />
+            <Layers className="w-5 h-5 text-blue-600 dark:text-blue-400" />
             <div>
-              <h2 className="text-sm font-bold text-slate-900">Sections & Questions</h2>
-              <p className="text-xs text-slate-500 font-mono">
+              <h2 className="text-sm font-bold text-slate-900 dark:text-white">Sections & Questions</h2>
+              <p className="text-xs text-slate-500 dark:text-slate-400 font-mono">
                 {questions.length} questions
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-500 hover:text-slate-800 hover:bg-slate-200 transition-colors"
+            className="p-1.5 rounded-lg text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-slate-800 transition-colors"
             aria-label="Close navigation"
           >
             <X className="w-5 h-5" />
@@ -97,16 +97,16 @@ export const MobileDrawer: React.FC<MobileDrawerProps> = ({
               <div key={sec.id} className="space-y-1.5">
                 <button
                   onClick={() => onSelectSection(selectedSectionId === sec.id ? null : sec.id)}
-                  className="w-full text-left px-2.5 py-1.5 rounded-lg bg-slate-100 flex items-center justify-between"
+                  className="w-full text-left px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-between"
                 >
-                  <span className="text-xs font-extrabold uppercase text-slate-800 flex items-center gap-1.5">
+                  <span className="text-xs font-extrabold uppercase text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
                     <span
                       className="w-2 h-2 rounded-full inline-block"
                       style={{ backgroundColor: sec.color }}
                     ></span>
                     Section {sec.id}: {sec.shortTitle}
                   </span>
-                  <span className="text-[10px] font-mono font-bold text-slate-500 bg-white px-1.5 py-0.5 rounded border border-slate-200">
+                  <span className="text-[10px] font-mono font-bold text-slate-500 dark:text-slate-400 bg-white dark:bg-slate-900 px-1.5 py-0.5 rounded border border-slate-200 dark:border-slate-700">
                     {secQuestions.length}
                   </span>
                 </button>
@@ -126,8 +126,8 @@ export const MobileDrawer: React.FC<MobileDrawerProps> = ({
                         }}
                         className={`w-full text-left p-2 rounded-xl text-xs transition-colors flex items-start gap-2 ${
                           isSelected
-                            ? 'bg-blue-50 border border-blue-300 text-blue-950 font-semibold'
-                            : 'hover:bg-slate-50 text-slate-700'
+                            ? 'bg-blue-50 dark:bg-blue-950/90 border border-blue-300 dark:border-blue-700 text-blue-950 dark:text-blue-100 font-semibold'
+                            : 'hover:bg-slate-50 dark:hover:bg-slate-800/60 text-slate-700 dark:text-slate-300'
                         }`}
                       >
                         <span
@@ -135,8 +135,8 @@ export const MobileDrawer: React.FC<MobileDrawerProps> = ({
                             isSelected
                               ? 'bg-blue-600 text-white'
                               : isMastered
-                              ? 'bg-emerald-100 text-emerald-800'
-                              : 'bg-slate-100 text-slate-600'
+                              ? 'bg-emerald-100 dark:bg-emerald-950/90 text-emerald-800 dark:text-emerald-300'
+                              : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400'
                           }`}
                         >
                           Q{String(q.id).padStart(2, '0')}
@@ -144,7 +144,7 @@ export const MobileDrawer: React.FC<MobileDrawerProps> = ({
 
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-1 mb-0.5">
-                            <span className="text-[10px] text-slate-400 truncate">
+                            <span className="text-[10px] text-slate-400 dark:text-slate-500 truncate">
                               {q.topic}
                             </span>
                             {isMastered && (

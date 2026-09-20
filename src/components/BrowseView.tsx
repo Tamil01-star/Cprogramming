@@ -24,9 +24,9 @@ export const BrowseView: React.FC<BrowseViewProps> = ({
 }) => {
   if (questions.length === 0) {
     return (
-      <div className="bg-white rounded-2xl border border-slate-200 p-12 text-center text-slate-500 shadow-xs">
-        <p className="text-lg font-semibold text-slate-700">No questions match your current search or filters.</p>
-        <p className="text-sm mt-1 text-slate-400">Try clearing your search query or selecting "All Sections".</p>
+      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-12 text-center text-slate-500 dark:text-slate-400 shadow-xs">
+        <p className="text-lg font-semibold text-slate-700 dark:text-slate-200">No questions match your current search or filters.</p>
+        <p className="text-sm mt-1 text-slate-400 dark:text-slate-500">Try clearing your search query or selecting "All Sections".</p>
       </div>
     );
   }
@@ -47,7 +47,7 @@ export const BrowseView: React.FC<BrowseViewProps> = ({
         return (
           <React.Fragment key={q.id}>
             {showSectionHeader && secMeta && (
-              <div className="rounded-2xl bg-gradient-to-r from-slate-900 via-blue-950 to-slate-900 text-white p-6 shadow-md border border-slate-800 my-6">
+              <div className="rounded-2xl bg-gradient-to-r from-slate-900 via-blue-950 to-slate-900 dark:from-slate-950 dark:via-blue-950 dark:to-slate-950 text-white p-6 shadow-md border border-slate-800 my-6">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div className="space-y-1">
                     <div className="flex items-center gap-2">

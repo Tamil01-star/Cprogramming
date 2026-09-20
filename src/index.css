@@ -12,6 +12,10 @@
     background-color: #f8fafc;
     min-height: 100vh;
   }
+  .dark body {
+    background-color: #0b0f19;
+    color: #f8fafc;
+  }
   code, pre, kbd {
     font-family: 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   }

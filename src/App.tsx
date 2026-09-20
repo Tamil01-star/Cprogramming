@@ -10,6 +10,36 @@ import { BrowseView } from './components/BrowseView';
 import { Footer } from './components/Footer';
 
 export default function App() {
+  // Theme Mode ('light' | 'dark') persisted in localStorage
+  const [themeMode, setThemeMode] = useState<'light' | 'dark'>(() => {
+    try {
+      const saved = localStorage.getItem('c_prep_theme');
+      if (saved === 'dark' || saved === 'light') return saved;
+      return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    } catch {
+      return 'light';
+    }
+  });
+
+  // Apply dark class on <html> element whenever themeMode changes
+  useEffect(() => {
+    const root = document.documentElement;
+    if (themeMode === 'dark') {
+      root.classList.add('dark');
+    } else {
+      root.classList.remove('dark');
+    }
+    try {
+      localStorage.setItem('c_prep_theme', themeMode);
+    } catch (e) {
+      console.error(e);
+    }
+  }, [themeMode]);
+
+  const handleToggleThemeMode = () => {
+    setThemeMode((prev) => (prev === 'dark' ? 'light' : 'dark'));
+  };
+
   // Mastered & Bookmarked persisted in localStorage
   const [masteredIds, setMasteredIds] = useState<Set<number>>(() => {
     try {
@@ -144,14 +174,14 @@ export default function App() {
   const handlePrevious = useCallback(() => {
     if (currentFilteredIndex > 0) {
       setCurrentQuestionId(filteredQuestions[currentFilteredIndex - 1].id);
-      window.scrollTo({ top: 180, behavior: 'smooth' });
+      window.scrollTo({ top: 160, behavior: 'smooth' });
     }
   }, [currentFilteredIndex, filteredQuestions]);
 
   const handleNext = useCallback(() => {
     if (currentFilteredIndex < filteredQuestions.length - 1) {
       setCurrentQuestionId(filteredQuestions[currentFilteredIndex + 1].id);
-      window.scrollTo({ top: 180, behavior: 'smooth' });
+      window.scrollTo({ top: 160, behavior: 'smooth' });
     }
   }, [currentFilteredIndex, filteredQuestions]);
 
@@ -196,11 +226,11 @@ export default function App() {
     if (viewMode === 'browse') {
       setViewMode('study');
     }
-    window.scrollTo({ top: 180, behavior: 'smooth' });
+    window.scrollTo({ top: 160, behavior: 'smooth' });
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50 selection:bg-blue-100 selection:text-blue-900">
+    <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 selection:bg-blue-100 dark:selection:bg-blue-900 selection:text-blue-900 dark:selection:text-blue-100 transition-colors">
       {/* Header */}
       <Header
         searchQuery={searchQuery}
@@ -213,6 +243,8 @@ export default function App() {
         onToggleMobileMenu={() => setIsMobileMenuOpen(true)}
         filterStatus={filterStatus}
         onFilterStatusChange={setFilterStatus}
+        themeMode={themeMode}
+        onToggleThemeMode={handleToggleThemeMode}
       />
 
       {/* Sticky Filter Bar */}
@@ -271,9 +303,9 @@ export default function App() {
           {/* Right / Center Question Display Area */}
           <section className="flex-1 min-w-0">
             {filteredQuestions.length === 0 ? (
-              <div className="bg-white rounded-2xl border border-slate-200 p-12 text-center text-slate-500 shadow-xs">
-                <p className="text-lg font-bold text-slate-800">No questions matched your criteria</p>
-                <p className="text-sm mt-1 text-slate-500">
+              <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-12 text-center text-slate-500 dark:text-slate-400 shadow-xs">
+                <p className="text-lg font-bold text-slate-800 dark:text-slate-200">No questions matched your criteria</p>
+                <p className="text-sm mt-1 text-slate-500 dark:text-slate-400">
                   Try clearing your search query or reset filter pills to view all questions.
                 </p>
                 <button
