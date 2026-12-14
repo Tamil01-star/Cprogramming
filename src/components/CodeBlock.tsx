@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useMemo } from 'react';
 import { Copy, Check } from 'lucide-react';
 import Prism from 'prismjs';
 import 'prismjs/components/prism-c';
@@ -12,9 +12,11 @@ interface CodeBlockProps {
 export const CodeBlock: React.FC<CodeBlockProps> = ({ code, language = 'c', title }) => {
   const [copied, setCopied] = useState(false);
 
-  useEffect(() => {
-    Prism.highlightAll();
-  }, [code]);
+  const highlightedHtml = useMemo(() => {
+    const grammar = Prism.languages[language] || Prism.languages.c;
+    if (!grammar) return '';
+    return Prism.highlight(code, grammar, language);
+  }, [code, language]);
 
   const handleCopy = () => {
     navigator.clipboard.writeText(code);
@@ -23,13 +25,13 @@ export const CodeBlock: React.FC<CodeBlockProps> = ({ code, language = 'c', titl
   };
 
   return (
-    <div className="my-4 rounded-xl overflow-hidden border border-slate-700/80 bg-[#0f172a] shadow-md text-sm">
-      <div className="flex items-center justify-between px-4 py-2 bg-slate-900/90 border-b border-slate-800 text-xs text-slate-400 font-mono">
+    <div className="my-3 rounded-xl overflow-hidden border border-slate-700/80 bg-[#0f172a] shadow-md text-sm">
+      <div className="flex items-center justify-between px-4 py-2 bg-slate-900/95 border-b border-slate-800 text-xs text-slate-400 font-mono">
         <div className="flex items-center gap-2">
           <span className="w-2.5 h-2.5 rounded-full bg-rose-500/80 inline-block"></span>
           <span className="w-2.5 h-2.5 rounded-full bg-amber-500/80 inline-block"></span>
           <span className="w-2.5 h-2.5 rounded-full bg-emerald-500/80 inline-block"></span>
-          <span className="ml-2 font-medium text-slate-300">{title || (language.toUpperCase() + ' Code')}</span>
+          <span className="ml-2 font-medium text-slate-300">{title || `${language.toUpperCase()} Code`}</span>
         </div>
         <button
           onClick={handleCopy}
@@ -51,8 +53,15 @@ export const CodeBlock: React.FC<CodeBlockProps> = ({ code, language = 'c', titl
         </button>
       </div>
       <div className="p-4 overflow-x-auto max-w-full">
-        <pre className="!m-0 !p-0 !bg-transparent text-slate-100 font-mono text-[13px] leading-relaxed">
-          <code className={`language-${language}`}>{code}</code>
+        <pre className="!m-0 !p-0 !bg-transparent text-slate-100 font-mono text-[13px] leading-relaxed whitespace-pre">
+          {highlightedHtml ? (
+            <code
+              className={`language-${language}`}
+              dangerouslySetInnerHTML={{ __html: highlightedHtml }}
+            />
+          ) : (
+            <code className={`language-${language}`}>{code}</code>
+          )}
         </pre>
       </div>
     </div>

@@ -48,9 +48,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
   }, [questions, sections]);
 
   return (
-    <aside className="w-80 shrink-0 hidden lg:block bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xs h-[calc(100vh-165px)] sticky top-[165px] overflow-y-auto transition-colors">
+    <aside className="w-80 shrink-0 hidden lg:block bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xs h-[calc(100vh-118px)] sticky top-[104px] overflow-y-auto">
       {/* Header */}
-      <div className="p-3.5 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/80 sticky top-0 z-10 flex items-center justify-between">
+      <div className="p-3.5 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 sticky top-0 z-10 flex items-center justify-between">
         <div className="flex items-center gap-1.5 text-slate-800 dark:text-slate-200 font-bold text-xs uppercase tracking-wider">
           <Layers className="w-4 h-4 text-blue-600 dark:text-blue-400" />
           <span>Sections & Questions</span>
@@ -60,7 +60,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         </span>
       </div>
 
-      <div className="p-2 space-y-4">
+      <div className="p-2 space-y-4 bg-white dark:bg-slate-900 min-h-[calc(100%-49px)]">
         {questions.length === 0 ? (
           <div className="p-8 text-center text-xs text-slate-400 dark:text-slate-500">
             No questions match your current filters.

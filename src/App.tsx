@@ -1,6 +1,5 @@
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { QUESTIONS, SECTIONS } from './data/questionsData';
-import { Question } from './types';
 import { Header } from './components/Header';
 import { Sidebar } from './components/Sidebar';
 import { MobileDrawer } from './components/MobileDrawer';
@@ -10,6 +9,8 @@ import { BrowseView } from './components/BrowseView';
 import { Footer } from './components/Footer';
 
 export default function App() {
+  const contentTopRef = useRef<HTMLDivElement | null>(null);
+
   // Theme Mode ('light' | 'dark') persisted in localStorage
   const [themeMode, setThemeMode] = useState<'light' | 'dark'>(() => {
     try {
@@ -21,7 +22,6 @@ export default function App() {
     }
   });
 
-  // Apply dark class on <html> element whenever themeMode changes
   useEffect(() => {
     const root = document.documentElement;
     if (themeMode === 'dark') {
@@ -58,6 +58,10 @@ export default function App() {
       return new Set();
     }
   });
+
+  // Practice Mode (hide answers until user clicks Reveal)
+  const [practiceMode, setPracticeMode] = useState(false);
+  const [revealedIds, setRevealedIds] = useState<Set<number>>(new Set());
 
   // Current question ID (read from URL hash if available)
   const [currentQuestionId, setCurrentQuestionId] = useState<number>(() => {
@@ -97,10 +101,33 @@ export default function App() {
     }
   }, [bookmarkedIds]);
 
-  // Sync URL hash
+  // Sync URL hash & listen to browser hash changes
   useEffect(() => {
-    window.location.hash = `q=${currentQuestionId}`;
+    const targetHash = `#q=${currentQuestionId}`;
+    if (window.location.hash !== targetHash) {
+      window.location.hash = `q=${currentQuestionId}`;
+    }
   }, [currentQuestionId]);
+
+  useEffect(() => {
+    const onHashChange = () => {
+      const match = window.location.hash.match(/#q=(\d+)/);
+      if (match) {
+        const id = parseInt(match[1], 10);
+        if (id >= 1 && id <= QUESTIONS.length) {
+          setCurrentQuestionId(id);
+        }
+      }
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
+
+  const scrollToQuestionTop = useCallback(() => {
+    if (contentTopRef.current) {
+      contentTopRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }, []);
 
   // Unique topics list
   const allTopics = useMemo(() => {
@@ -118,26 +145,20 @@ export default function App() {
     const query = searchQuery.toLowerCase().trim();
 
     return QUESTIONS.filter((q) => {
-      // 1. Status Filter
       if (filterStatus === 'mastered' && !masteredIds.has(q.id)) return false;
       if (filterStatus === 'bookmarked' && !bookmarkedIds.has(q.id)) return false;
-
-      // 2. Section Filter
       if (selectedSectionId !== null && q.sectionId !== selectedSectionId) return false;
-
-      // 3. Topic Filter
       if (selectedTopic !== null && q.topic !== selectedTopic) return false;
-
-      // 4. Difficulty Filter
       if (selectedDifficulty !== null && q.difficulty !== selectedDifficulty) return false;
 
-      // 5. Search Query
       if (query) {
         const inQuestion = q.question.toLowerCase().includes(query);
         const inTopic = q.topic.toLowerCase().includes(query);
         const inSubtopic = q.subtopic.toLowerCase().includes(query);
         const inDirect = q.answer.directAnswer.toLowerCase().includes(query);
-        const inCode = (q.givenCode || '').toLowerCase().includes(query) || (q.answer.codeExample || '').toLowerCase().includes(query);
+        const inCode =
+          (q.givenCode || '').toLowerCase().includes(query) ||
+          (q.answer.codeExample || '').toLowerCase().includes(query);
         const inPdfId = q.pdfId.toLowerCase().includes(query);
         const inNum = String(q.id).includes(query);
 
@@ -174,21 +195,32 @@ export default function App() {
   const handlePrevious = useCallback(() => {
     if (currentFilteredIndex > 0) {
       setCurrentQuestionId(filteredQuestions[currentFilteredIndex - 1].id);
-      window.scrollTo({ top: 160, behavior: 'smooth' });
+      scrollToQuestionTop();
     }
-  }, [currentFilteredIndex, filteredQuestions]);
+  }, [currentFilteredIndex, filteredQuestions, scrollToQuestionTop]);
 
   const handleNext = useCallback(() => {
     if (currentFilteredIndex < filteredQuestions.length - 1) {
       setCurrentQuestionId(filteredQuestions[currentFilteredIndex + 1].id);
-      window.scrollTo({ top: 160, behavior: 'smooth' });
+      scrollToQuestionTop();
     }
-  }, [currentFilteredIndex, filteredQuestions]);
+  }, [currentFilteredIndex, filteredQuestions, scrollToQuestionTop]);
+
+  const handleJumpToPosition = useCallback(
+    (oneBasedIndex: number) => {
+      const target = filteredQuestions[oneBasedIndex - 1];
+      if (target) {
+        setCurrentQuestionId(target.id);
+        scrollToQuestionTop();
+      }
+    },
+    [filteredQuestions, scrollToQuestionTop]
+  );
 
   // Keyboard navigation (Left / Right arrow keys)
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) {
+      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement || e.target instanceof HTMLSelectElement) {
         return;
       }
       if (e.key === 'ArrowLeft') {
@@ -221,12 +253,28 @@ export default function App() {
     });
   };
 
+  const handleToggleReveal = (id: number) => {
+    setRevealedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
+
+  const handleTogglePracticeMode = () => {
+    setPracticeMode((prev) => {
+      if (!prev) setRevealedIds(new Set());
+      return !prev;
+    });
+  };
+
   const handleSelectQuestion = (id: number) => {
     setCurrentQuestionId(id);
     if (viewMode === 'browse') {
       setViewMode('study');
     }
-    window.scrollTo({ top: 160, behavior: 'smooth' });
+    scrollToQuestionTop();
   };
 
   return (
@@ -238,16 +286,12 @@ export default function App() {
         totalQuestions={QUESTIONS.length}
         totalSections={SECTIONS.length}
         totalTopics={allTopics.length}
-        masteredCount={masteredIds.size}
-        bookmarkedCount={bookmarkedIds.size}
         onToggleMobileMenu={() => setIsMobileMenuOpen(true)}
-        filterStatus={filterStatus}
-        onFilterStatusChange={setFilterStatus}
         themeMode={themeMode}
         onToggleThemeMode={handleToggleThemeMode}
       />
 
-      {/* Sticky Filter Bar */}
+      {/* Sticky Filter & Navigation Toolbar */}
       <TopicFilter
         sections={SECTIONS}
         selectedSectionId={selectedSectionId}
@@ -263,6 +307,14 @@ export default function App() {
         viewMode={viewMode}
         onViewModeChange={setViewMode}
         filteredCount={filteredQuestions.length}
+        filterStatus={filterStatus}
+        onFilterStatusChange={setFilterStatus}
+        totalQuestions={QUESTIONS.length}
+        masteredCount={masteredIds.size}
+        bookmarkedCount={bookmarkedIds.size}
+        practiceMode={practiceMode}
+        onTogglePracticeMode={handleTogglePracticeMode}
+        onToggleMobileMenu={() => setIsMobileMenuOpen(true)}
       />
 
       {/* Mobile Slide-out Drawer */}
@@ -301,7 +353,7 @@ export default function App() {
           />
 
           {/* Right / Center Question Display Area */}
-          <section className="flex-1 min-w-0">
+          <section ref={contentTopRef} className="flex-1 min-w-0 scroll-mt-28">
             {filteredQuestions.length === 0 ? (
               <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-12 text-center text-slate-500 dark:text-slate-400 shadow-xs">
                 <p className="text-lg font-bold text-slate-800 dark:text-slate-200">No questions matched your criteria</p>
@@ -328,12 +380,16 @@ export default function App() {
                 totalFiltered={filteredQuestions.length}
                 onPrevious={handlePrevious}
                 onNext={handleNext}
+                onJumpToPosition={handleJumpToPosition}
                 isMastered={masteredIds.has(currentQuestion.id)}
                 onToggleMastered={() => handleToggleMastered(currentQuestion.id)}
                 isBookmarked={bookmarkedIds.has(currentQuestion.id)}
                 onToggleBookmarked={() => handleToggleBookmarked(currentQuestion.id)}
                 hasPrevious={currentFilteredIndex > 0}
                 hasNext={currentFilteredIndex < filteredQuestions.length - 1}
+                practiceMode={practiceMode}
+                isRevealed={revealedIds.has(currentQuestion.id)}
+                onToggleReveal={() => handleToggleReveal(currentQuestion.id)}
               />
             ) : (
               <BrowseView
@@ -344,6 +400,9 @@ export default function App() {
                 bookmarkedIds={bookmarkedIds}
                 onToggleBookmarked={handleToggleBookmarked}
                 onSelectQuestion={handleSelectQuestion}
+                practiceMode={practiceMode}
+                revealedIds={revealedIds}
+                onToggleReveal={handleToggleReveal}
               />
             )}
           </section>
