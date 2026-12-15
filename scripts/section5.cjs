@@ -338,6 +338,7 @@ module.exports = [
       "identifiedBug": "Missing address-of operator `&` in `scanf`.",
       "whyItHappens": "`scanf` requires a memory address to write the parsed input. Passing `a` (which contains uninitialized garbage) causes `scanf` to write to an invalid memory location.",
       "codeExample": "#include <stdio.h>\nint main() {\n    int a;\n    printf(\"Enter a number: \");\n    scanf(\"%d\", &a); // Corrected: Passed &a\n    printf(\"%d\", a);\n    return 0;\n}",
+      "expectedOutput": "// Sample Run (Input: 42)\nEnter a number: 42",
       "interviewTip": "Only array/string identifiers do not require `&` in `scanf` (e.g. `scanf(\"%s\", str)`) because array names decay to addresses automatically."
     }
   },

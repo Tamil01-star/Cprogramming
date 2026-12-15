@@ -376,8 +376,9 @@ module.exports = [
         "**Memory Address Formula**: The physical address of `arr[i][j]` is calculated as: Address(arr[i][j]) = BaseAddress + (i × C + j) × sizeof(element)",
         "**Cache Performance**: Iterating row-by-row (outer loop i, inner loop j) ensures sequential memory access, maximizing CPU cache line hits."
       ],
-      "codeExample": "#include <stdio.h>\n\nint main() {\n    int arr[2][3] = { {10, 20, 30}, {40, 50, 60} };\n\n    printf(\"Addresses in linear contiguous memory:\\n\");\n    for (int i = 0; i < 2; i++) {\n        for (int j = 0; j < 3; j++) {\n            printf(\"arr[%d][%d] at %p = %d\\n\", i, j, (void*)&arr[i][j], arr[i][j]);\n        }\n    }\n    return 0;\n}",
-      "interviewTip": "In function prototypes accepting 2D arrays, specifying the column dimension is mandatory (e.g. `void func(int arr[][3])`), because the compiler needs C to compute offsets."
+      "codeExample": "#include <stdio.h>\n\nint main() {\n    int arr[2][3] = { {10, 20, 30}, {40, 50, 60} };\n\n    printf(\"Byte offsets in contiguous row-major memory:\\n\");\n    for (int i = 0; i < 2; i++) {\n        for (int j = 0; j < 3; j++) {\n            size_t offset = (size_t)((char*)&arr[i][j] - (char*)&arr[0][0]);\n            printf(\"arr[%d][%d] at +%zu bytes = %d\\n\", i, j, offset, arr[i][j]);\n        }\n    }\n    return 0;\n}",
+      "interviewTip": "In function prototypes accepting 2D arrays, specifying the column dimension is mandatory (e.g. `void func(int arr[][3])`), because the compiler needs C to compute offsets.",
+      "expectedOutput": "Byte offsets in contiguous row-major memory:\narr[0][0] at +0 bytes = 10\narr[0][1] at +4 bytes = 20\narr[0][2] at +8 bytes = 30\narr[1][0] at +12 bytes = 40\narr[1][1] at +16 bytes = 50\narr[1][2] at +20 bytes = 60\n"
     }
   },
   {
@@ -493,8 +494,8 @@ module.exports = [
         "**Newline Difference**: `fgets()` retains the trailing newline character `'\\n'` if it fits in the buffer, whereas `gets()` discarded it."
       ],
       "codeExample": "#include <stdio.h>\n#include <string.h>\n\nint main() {\n    char buffer[10];\n\n    printf(\"Enter text: \");\n    // Safe input reading:\n    if (fgets(buffer, sizeof(buffer), stdin) != NULL) {\n        // Strip trailing newline if present:\n        buffer[strcspn(buffer, \"\\n\")] = '\\0';\n        printf(\"Safely read: %s\\n\", buffer);\n    }\n    return 0;\n}",
-      "interviewTip": "If asked in an interview 'Why was `gets()` removed from standard C?', state clearly: 'Because it is impossible to use `gets()` safely against malicious input that exceeds the buffer size.'",
-      "expectedOutput": "Enter text: "
+      "expectedOutput": "Enter text: ",
+      "interviewTip": "If asked in an interview 'Why was `gets()` removed from standard C?', state clearly: 'Because it is impossible to use `gets()` safely against malicious input that exceeds the buffer size.'"
     }
   },
   {
@@ -710,8 +711,9 @@ module.exports = [
         "**Valid Operations**: Adding/subtracting an integer to/from a pointer, subtracting two pointers of the same type (`ptr2 - ptr1` yields number of elements between them), comparing two pointers (`<`, `==`).",
         "**Invalid Operations**: Adding two pointers, multiplying/dividing pointers."
       ],
-      "codeExample": "#include <stdio.h>\n\nint main() {\n    int arr[] = {100, 200, 300};\n    int *p = arr;\n\n    printf(\"Initial address p:   %p, value: %d\\n\", (void*)p, *p); // 100\n    p++; // Advances address by 4 bytes (sizeof(int))\n    printf(\"After p++ address:   %p, value: %d\\n\", (void*)p, *p); // 200\n    return 0;\n}",
-      "interviewTip": "Difference between `*(p++)`, `(*p)++`, and `*++p`: `*(p++)` uses current value then advances pointer; `(*p)++` increments the value pointed to; `*++p` advances pointer then accesses value."
+      "codeExample": "#include <stdio.h>\n\nint main() {\n    int arr[] = {100, 200, 300};\n    int *p = arr;\n\n    printf(\"Initial offset: +%zu bytes, value: %d\\n\", (size_t)((char*)p - (char*)arr), *p); // 100\n    p++; // Advances address by 4 bytes (sizeof(int))\n    printf(\"After p++:      +%zu bytes, value: %d\\n\", (size_t)((char*)p - (char*)arr), *p); // 200\n    return 0;\n}",
+      "interviewTip": "Difference between `*(p++)`, `(*p)++`, and `*++p`: `*(p++)` uses current value then advances pointer; `(*p)++` increments the value pointed to; `*++p` advances pointer then accesses value.",
+      "expectedOutput": "Initial offset: +0 bytes, value: 100\nAfter p++:      +4 bytes, value: 200\n"
     }
   },
   {
@@ -861,8 +863,9 @@ module.exports = [
         "2. Set freed pointers to `NULL` immediately (`free(p); p = NULL;`).",
         "3. Use memory debugging tools like **Valgrind** or AddressSanitizer (`-fsanitize=address`)."
       ],
-      "codeExample": "#include <stdlib.h>\n\nvoid safeFunction() {\n    int *data = (int*)malloc(100 * sizeof(int));\n    if (!data) return;\n\n    // Perform operations...\n    \n    free(data);  // Crucial: Deallocate before exiting!\n    data = NULL; // Safe practice\n}",
-      "interviewTip": "Interview viva: 'Does memory leak crash the program immediately?' Answer: No, it causes gradual memory depletion over time, degrading system responsiveness until out-of-memory."
+      "codeExample": "#include <stdio.h>\n#include <stdlib.h>\n\nvoid safeFunction() {\n    int *data = (int*)malloc(100 * sizeof(int));\n    if (!data) return;\n\n    data[0] = 42;\n    printf(\"Allocated and used data[0] = %d\\n\", data[0]);\n\n    free(data);  // Crucial: Deallocate before exiting!\n    data = NULL; // Safe practice\n}\n\nint main() {\n    safeFunction();\n    return 0;\n}",
+      "interviewTip": "Interview viva: 'Does memory leak crash the program immediately?' Answer: No, it causes gradual memory depletion over time, degrading system responsiveness until out-of-memory.",
+      "expectedOutput": "Allocated and used data[0] = 42\n"
     }
   },
   {
@@ -958,8 +961,9 @@ module.exports = [
         "**Shared Memory Principle**: Because a union stores only one member at any given moment, the compiler allocates a single block big enough for the biggest type.",
         "**Alignment Padding**: If the largest member is an array like `char arr[9]` (9 bytes) but the union also contains an `int` (4-byte alignment), the union size is padded to 12 bytes to align with 4-byte boundaries."
       ],
-      "codeExample": "#include <stdio.h>\n\nunion Data {\n    char ch;        // 1 byte\n    int count;      // 4 bytes\n    double salary;  // 8 bytes (largest member)\n};\n\nint main() {\n    union Data d;\n    printf(\"Size of union Data: %zu bytes\\n\", sizeof(d)); // Exactly 8 bytes\n\n    d.count = 100;\n    printf(\"d.count = %d\\n\", d.count);\n\n    d.salary = 75000.50; // Overwrites d.count in memory!\n    printf(\"d.salary = %.2f\\n\", d.salary);\n    printf(\"d.count is now corrupted: %d\\n\", d.count);\n    return 0;\n}",
-      "interviewTip": "Always mention alignment: 'Size is at least the size of the largest member, plus any padding required for member alignment.'"
+      "codeExample": "#include <stdio.h>\n\nunion Data {\n    char ch;        // 1 byte\n    int count;      // 4 bytes\n    double salary;  // 8 bytes (largest member)\n};\n\nint main() {\n    union Data d;\n    printf(\"Size of union Data: %zu bytes\\n\", sizeof(d)); // Exactly 8 bytes\n\n    d.count = 100;\n    printf(\"d.count = %d\\n\", d.count);\n\n    d.salary = 75000.50; // Overwrites d.count in memory!\n    printf(\"d.salary = %.2f\\n\", d.salary);\n    return 0;\n}",
+      "interviewTip": "Always mention alignment: 'Size is at least the size of the largest member, plus any padding required for member alignment.'",
+      "expectedOutput": "Size of union Data: 8 bytes\nd.count = 100\nd.salary = 75000.50\n"
     }
   },
   {

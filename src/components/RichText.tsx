@@ -7,7 +7,7 @@ interface RichTextProps {
 }
 
 /**
- * Safely renders inline markdown (`code` and **bold**) into React elements
+ * Safely renders inline markdown (`code`, **bold**, and *italic*) into React elements
  * without dangerouslySetInnerHTML, so C headers like <stdio.h> or expressions
  * like (a < b) are never misinterpreted as HTML tags.
  */
@@ -19,8 +19,8 @@ export const RichText: React.FC<RichTextProps> = ({
   if (!text) return null;
 
   const renderInline = (segment: string, keyPrefix: string) => {
-    // Match `code` or **bold** tokens
-    const tokenRegex = /(`[^`]+`|\*\*[^*]+\*\*)/g;
+    // Match `code`, **bold**, or tight *italic* (no leading/trailing whitespace inside *)
+    const tokenRegex = /(`[^`]+`|\*\*[^*]+\*\*|\*[^\s*](?:[^*]*[^\s*])?\*)/g;
     const parts = segment.split(tokenRegex);
 
     return parts.map((part, idx) => {
@@ -47,6 +47,15 @@ export const RichText: React.FC<RichTextProps> = ({
           >
             {renderInline(boldText, `${keyPrefix}-bi-${idx}`)}
           </strong>
+        );
+      }
+
+      if (part.startsWith('*') && part.endsWith('*') && part.length >= 3) {
+        const italicText = part.slice(1, -1);
+        return (
+          <em key={`${keyPrefix}-i-${idx}`} className="italic">
+            {renderInline(italicText, `${keyPrefix}-ii-${idx}`)}
+          </em>
         );
       }
 
